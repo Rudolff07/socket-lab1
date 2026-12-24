@@ -1,0 +1,9 @@
+Script started on 2026-12-24 08:12:08+01:00 [COMMAND="./lab1" <not executed on terminal>]
+Lab 1 | Intermediate | Variant 7 | TCP IPv4
+socket(): fd = 3
+Address: 192.168.1.100:8000
+Network-order port bytes: 1F 40
+bind: Cannot assign requested address
+EADDRNOTAVAIL: assign 192.168.1.100 locally first.
+
+Script done on 2026-12-24 08:12:08+01:00 [COMMAND_EXIT_CODE="1"]

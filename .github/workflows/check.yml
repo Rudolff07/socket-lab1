@@ -8,5 +8,3 @@ jobs:
       - run: make
       - name: Bind exact local IP in an isolated network namespace
         run: sudo unshare --net sh -ec 'ip link set lo up; ip addr add 192.168.1.100/32 dev lo; ./lab1'
-      - name: Nonlocal demonstration mode
-        run: ./lab1 --freebind

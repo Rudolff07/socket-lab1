@@ -1,0 +1,24 @@
+Script started on 2026-12-24 08:12:15+01:00 [COMMAND="sh test-isolated.sh" <not executed on terminal>]
+Isolated Linux namespace: 192.168.1.100 assigned to lo
+Lab 1 | Intermediate | Variant 7 | TCP IPv4
+socket(): fd = 3
+Address: 192.168.1.100:8000
+Network-order port bytes: 1F 40
+bind(): success, 192.168.1.100:8000
+bind (second socket): Address already in use
+EADDRINUSE: occupied address/port detected.
+
+--- Before close(): /proc/self/fd ---
+FD 0 -> pipe:[5639]
+FD 1 -> /dev/pts/0
+FD 2 -> /dev/pts/0
+FD 3 -> socket:[4839]
+close(3): success
+
+--- After close(): /proc/self/fd ---
+FD 0 -> pipe:[5639]
+FD 1 -> /dev/pts/0
+FD 2 -> /dev/pts/0
+FD 3 released: EBADF confirmed.
+
+Script done on 2026-12-24 08:12:15+01:00 [COMMAND_EXIT_CODE="0"]

@@ -1,4 +1,3 @@
-#define _GNU_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #include <arpa/inet.h>
 #include <dirent.h>
@@ -47,26 +46,10 @@ static int close_socket(int fd) {
     return 0;
 }
 
-/* Optional Linux-only demonstration when the variant IP is not local. */
-static int configure_demo(int fd, int demo) {
-    if (!demo) return 0;
-#ifdef __linux__
-    int on = 1;
-    if (setsockopt(fd, IPPROTO_IP, IP_FREEBIND, &on, sizeof(on)) < 0) {
-        perror("setsockopt(IP_FREEBIND)"); return -1;
-    }
-    return 0;
-#else
-    (void)fd;
-    fprintf(stderr, "--freebind requires Linux\n"); return -1;
-#endif
-}
-
 /* Attempt to bind a second TCP socket while the original is still open. */
-static int check_conflict(const struct sockaddr_in *address, int demo) {
+static int check_conflict(const struct sockaddr_in *address) {
     int other = socket(AF_INET, SOCK_STREAM, 0);
     if (other < 0) { perror("socket (second)"); return -1; }
-    if (configure_demo(other, demo) < 0) { close_socket(other); return -1; }
     int result = bind(other, (const struct sockaddr *)address, sizeof(*address));
     int err = errno;
     int ok = -1;
@@ -85,15 +68,9 @@ static int check_conflict(const struct sockaddr_in *address, int demo) {
     return ok;
 }
 
-int main(int argc, char **argv) {
-    int demo = argc == 2 && strcmp(argv[1], "--freebind") == 0;
-    if (argc != 1 && !demo) {
-        fprintf(stderr, "Usage: %s [--freebind]\n", argv[0]);
-        return EXIT_FAILURE;
-    }
+int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     printf("Lab 1 | Intermediate | Variant 7 | TCP IPv4\n");
-    if (demo) puts("Demo: IP_FREEBIND enabled (nonlocal bind allowed on Linux).");
 
     /* 1. Create TCP socket and fill IPv4 address. */
     int fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -118,16 +95,15 @@ int main(int argc, char **argv) {
     printf("Network-order port bytes: %02X %02X\n", bytes[0], bytes[1]);
 
     /* 2. Bind to the exact address and port from variant 7. */
-    if (configure_demo(fd, demo) < 0) { close_socket(fd); return EXIT_FAILURE; }
     if (bind(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
         int err = errno;
         perror("bind");
         if (err == EADDRINUSE) fprintf(stderr, "EADDRINUSE: port is occupied.\n");
-        if (err == EADDRNOTAVAIL) fprintf(stderr, "EADDRNOTAVAIL: assign %s locally first, or use the Linux --freebind demonstration.\n", IP);
+        if (err == EADDRNOTAVAIL) fprintf(stderr, "EADDRNOTAVAIL: assign %s locally first.\n", IP);
         close_socket(fd); return EXIT_FAILURE;
     }
     printf("bind(): success, %s:%u\n", ip_text, (unsigned)ntohs(addr.sin_port));
-    int ok = check_conflict(&addr, demo);
+    int ok = check_conflict(&addr);
 
     /* 3. Observe actual descriptors, close the socket, then observe again. */
     if (show_fds("--- Before close(): /proc/self/fd ---") < 0) ok = -1;
